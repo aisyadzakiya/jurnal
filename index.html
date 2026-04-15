@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aisya's Life Planner ✨</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        softPink: '#FFE5EC',
+                        softPurple: '#E5E0FF',
+                        softMint: '#D4F0F0',
+                        softYellow: '#FFF2CC',
+                        darkText: '#4A4A4A',
+                        primary: '#FF9EBB'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #FFE5EC 0%, #E5E0FF 100%);
+            min-height: 100vh;
+            color: #4A4A4A;
+        }
+        
+        /* Glassmorphism card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(136, 115, 142, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF9EBB;
+            border-radius: 10px;
+        }
+
+        .checkbox-custom:checked + label .check-icon {
+            display: block;
+        }
+        .checkbox-custom:checked + label .box {
+            background-color: #FF9EBB;
+            border-color: #FF9EBB;
+        }
+        .checkbox-custom:checked ~ .task-text {
+            text-decoration: line-through;
+            color: #9CA3AF;
+        }
+    </style>
+</head>
+<body class="flex justify-center pb-20 sm:py-10">
+
+    <!-- Mobile App Container -->
+    <div class="w-full max-w-md glass-card sm:rounded-[2.5rem] min-h-screen sm:min-h-[850px] relative overflow-hidden flex flex-col">
+        
+        <!-- Header -->
+        <header class="p-6 pb-2">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-sm text-gray-500 font-medium" id="currentDate">Senin, 1 Jan</h2>
+                    <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-purple-500">
+                        Halo, Aisya! ✨
+                    </h1>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white shadow-sm p-1 flex items-center justify-center text-2xl border-2 border-softPink">
+                    👧🏻
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-1 italic">"Slay your day, save your pay!" 💅</p>
+        </header>
+
+        <div class="flex-1 overflow-y-auto px-6 pb-6 space-y-6">
+
+            <!-- Savings Goal Section -->
+            <section class="mt-4">
+                <div class="bg-white rounded-3xl p-5 shadow-sm relative overflow-hidden border border-softPink/50">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-softMint rounded-full -mr-10 -mt-10 opacity-50"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-semibold text-sm">Target Nabung Bulanan 🎯</h3>
+                            <button onclick="editGoal()" class="text-xs text-primary hover:underline">Edit Target</button>
+                        </div>
+                        
+                        <div class="flex items-end gap-1 mb-3">
+                            <span class="text-2xl font-bold text-gray-800" id="currentSavingsDisplay">Rp 0</span>
+                            <span class="text-xs text-gray-400 mb-1">/ <span id="targetGoalDisplay">Rp 500.000</span></span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-gray-100 rounded-full h-3.5 mb-1 overflow-hidden">
+                            <div id="savingsProgressBar" class="bg-gradient-to-r from-primary to-purple-400 h-3.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="savingsMotivation" class="text-[10px] text-gray-500 text-right">Yuk dikit lagi bisa checkout wishlist! 🛍️</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Daily Schedule / To-Do -->
+            <section>
+                <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <i class="ph-fill ph-calendar-check text-primary text-xl"></i> Jadwal & To-Do
+                </h3>
+                <div class="glass-card rounded-3xl p-4">
+                    
+                    <!-- Add Task -->
+                    <form id="taskForm" class="flex gap-2 mb-4">
+                        <input type="text" id="taskInput" placeholder="Mau ngapain hari ini?" required
+                            class="flex-1 bg-white/70 border border-white/50 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder-gray-400">
+                        <button type="submit" class="bg-primary text-white p-2.5 rounded-xl shadow-sm hover:bg-pink-500 transition-colors">
+                            <i class="ph-bold ph-plus"></i>
+                        </button>
+                    </form>
+
+                    <!-- Task List -->
+                    <div id="taskList" class="space-y-3 max-h-[200px] overflow-y-auto pr-1">
+                        <!-- Tasks will be injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Expense Tracker -->
+            <section>
+                <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+                    <i class="ph-fill ph-wallet text-purple-400 text-xl"></i> Money Tracker
+                </h3>
+                
+                <!-- Add Expense Form -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm mb-4 border border-softPurple/50">
+                    <form id="expenseForm" class="space-y-3">
+                        <div class="flex gap-2">
+                            <input type="text" id="expenseName" placeholder="Beli apa tadi? (ex: Kopi)" required
+                                class="flex-1 bg-gray-50 border border-gray-100 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-purple-300">
+                            
+                            <select id="expenseCategory" class="bg-gray-50 border border-gray-100 text-sm rounded-xl px-2 py-2.5 focus:outline-none focus:ring-1 focus:ring-purple-300 text-xl">
+                                <option value="🍔" title="Makan/Minum">🍔</option>
+                                <option value="💅" title="Skincare/Makeup">💅</option>
+                                <option value="🛍️" title="Shopping">🛍️</option>
+                                <option value="🚗" title="Transport">🚗</option>
+                                <option value="💸" title="Nabung">💸</option>
+                                <option value="✨" title="Lainnya">✨</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <span class="absolute left-3 top-2.5 text-gray-500 text-sm font-medium">Rp</span>
+                                <input type="number" id="expenseAmount" placeholder="0" required min="1"
+                                    class="w-full bg-gray-50 border border-gray-100 text-sm rounded-xl pl-9 pr-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-purple-300">
+                            </div>
+                            <button type="submit" class="bg-purple-400 text-white px-5 py-2.5 rounded-xl shadow-sm text-sm font-semibold hover:bg-purple-500 transition-colors">
+                                Catat!
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Expense List -->
+                <div class="glass-card rounded-3xl p-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-sm font-semibold text-gray-600">Histori Pengeluaran</h4>
+                        <span class="text-xs font-bold text-red-400 bg-red-50 px-2 py-1 rounded-lg" id="totalExpenseDisplay">Total: Rp 0</span>
+                    </div>
+                    
+                    <div id="expenseList" class="space-y-3 max-h-[250px] overflow-y-auto pr-1">
+                        <!-- Expenses will be injected here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // --- UTILS & INITIAL DATA ---
+        const formatRp = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        };
+
+        // Set Date
+        const dateOptions = { weekday: 'long', day: 'numeric', month: 'short' };
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID', dateOptions);
+
+        // State Management
+        let tasks = JSON.parse(localStorage.getItem('aisya_tasks')) || [];
+        let expenses = JSON.parse(localStorage.getItem('aisya_expenses')) || [];
+        let targetGoal = parseInt(localStorage.getItem('aisya_targetGoal')) || 500000;
+
+        // --- SAVINGS & GOALS LOGIC ---
+        function updateSavingsDisplay() {
+            // Calculate total nabung
+            const totalNabung = expenses
+                .filter(exp => exp.category === '💸')
+                .reduce((sum, exp) => sum + exp.amount, 0);
+
+            // Calculate total pengeluaran (selain nabung)
+            const totalKeluar = expenses
+                .filter(exp => exp.category !== '💸')
+                .reduce((sum, exp) => sum + exp.amount, 0);
+
+            // Update UI
+            document.getElementById('currentSavingsDisplay').textContent = formatRp(totalNabung);
+            document.getElementById('targetGoalDisplay').textContent = formatRp(targetGoal);
+            document.getElementById('totalExpenseDisplay').textContent = 'Habis: ' + formatRp(totalKeluar);
+
+            // Progress Bar
+            let percentage = (totalNabung / targetGoal) * 100;
+            if (percentage > 100) percentage = 100;
+            document.getElementById('savingsProgressBar').style.width = `${percentage}%`;
+
+            // Motivation text
+            const motivationEl = document.getElementById('savingsMotivation');
+            if (percentage >= 100) {
+                motivationEl.textContent = "Yeay! Target nabung tercapai! 🎉💖";
+                motivationEl.className = "text-[10px] text-green-500 font-bold text-right";
+            } else if (percentage >= 50) {
+                motivationEl.textContent = "Wah udah setengah jalan! Semangat terus Aisya! ✨";
+                motivationEl.className = "text-[10px] text-primary text-right";
+            } else {
+                motivationEl.textContent = "Yuk kurangin jajan, banyakin nabung! 🛍️❌";
+                motivationEl.className = "text-[10px] text-gray-500 text-right";
+            }
+        }
+
+        window.editGoal = function() {
+            const newGoal = prompt("Mau set target nabung berapa bulan ini?", targetGoal);
+            if (newGoal && !isNaN(newGoal) && parseInt(newGoal) > 0) {
+                targetGoal = parseInt(newGoal);
+                localStorage.setItem('aisya_targetGoal', targetGoal);
+                updateSavingsDisplay();
+            }
+        }
+
+        // --- TASK LOGIC ---
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                list.innerHTML = '<p class="text-xs text-center text-gray-400 py-3">Belum ada jadwal. Yuk tambahin! ✨</p>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const id = task.id;
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-white/60 p-3 rounded-2xl border border-white hover:bg-white transition-colors';
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 relative">
+                        <input type="checkbox" id="task-${id}" class="checkbox-custom hidden" ${task.completed ? 'checked' : ''} onchange="toggleTask(${id})">
+                        <label for="task-${id}" class="cursor-pointer flex items-center justify-center w-5 h-5 rounded-md border-2 border-gray-300 box transition-colors">
+                            <i class="ph-bold ph-check text-white text-xs check-icon hidden"></i>
+                        </label>
+                        <span class="text-sm font-medium task-text transition-all ${task.completed ? 'line-through text-gray-400' : 'text-gray-700'}">${task.text}</span>
+                    </div>
+                    <button onclick="deleteTask(${id})" class="text-gray-400 hover:text-red-400 transition-colors">
+                        <i class="ph-fill ph-trash text-lg"></i>
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+            localStorage.setItem('aisya_tasks', JSON.stringify(tasks));
+        }
+
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            if (text) {
+                tasks.push({ id: Date.now(), text, completed: false });
+                input.value = '';
+                renderTasks();
+            }
+        });
+
+        window.toggleTask = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+            }
+        }
+
+        window.deleteTask = function(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        // --- EXPENSE LOGIC ---
+        function renderExpenses() {
+            const list = document.getElementById('expenseList');
+            list.innerHTML = '';
+
+            if (expenses.length === 0) {
+                list.innerHTML = '<p class="text-xs text-center text-gray-400 py-3">Belum ada catatan pengeluaran hari ini. Dompet aman! 👛</p>';
+                updateSavingsDisplay();
+                return;
+            }
+
+            // Sort by newest
+            const sortedExpenses = [...expenses].sort((a, b) => b.id - a.id);
+
+            sortedExpenses.forEach(exp => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-gray-50';
+                
+                const isNabung = exp.category === '💸';
+                const amountColor = isNabung ? 'text-green-500' : 'text-gray-700';
+                const operator = isNabung ? '+' : '-';
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-xl border border-gray-100">
+                            ${exp.category}
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-700">${exp.name}</p>
+                            <p class="text-[10px] text-gray-400">${new Date(exp.id).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-bold ${amountColor}">${operator} ${formatRp(exp.amount)}</span>
+                        <button onclick="deleteExpense(${exp.id})" class="text-gray-300 hover:text-red-400 transition-colors">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+            
+            localStorage.setItem('aisya_expenses', JSON.stringify(expenses));
+            updateSavingsDisplay();
+        }
+
+        document.getElementById('expenseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('expenseName').value.trim();
+            const category = document.getElementById('expenseCategory').value;
+            const amount = parseInt(document.getElementById('expenseAmount').value);
+
+            if (name && amount > 0) {
+                expenses.push({ id: Date.now(), name, category, amount });
+                
+                // Reset form
+                document.getElementById('expenseName').value = '';
+                document.getElementById('expenseAmount').value = '';
+                
+                renderExpenses();
+            }
+        });
+
+        window.deleteExpense = function(id) {
+            if(confirm('Yakin mau hapus catatan ini?')) {
+                expenses = expenses.filter(e => e.id !== id);
+                renderExpenses();
+            }
+        }
+
+        // --- INIT ---
+        renderTasks();
+        renderExpenses();
+
+    </script>
+</body>
+</html>
